@@ -41,13 +41,35 @@ Per metric, compute the median only over agents that HAVE that metric:
 
 Label it "typical" in the UI, not "median" (the user should not need the term).
 
+### Small-fleet handling
+
+Introduce a named constant MIN_FLEET_SIZE_FOR_TYPICAL (default 10), documented
+as a chosen constant rather than a statistically derived cutoff. Make it
+configurable alongside the collector base URL, not hardcoded.
+
+When the number of identifiable agents is below this threshold, display a quiet
+banner in Band 1 (same visual register as the honesty footer — no alert styling,
+no icon, no color-coding):
+
+  "Fleet has fewer than {MIN_FLEET_SIZE_FOR_TYPICAL} identifiable agents —
+  'typical' values below may closely track one or two agents rather than
+  reflecting a broader baseline."
+
+The banner only appears below the threshold; it is absent otherwise. The
+underlying median calculation does not change — no fallback to mean, no altered
+math at low fleet sizes.
+
 ## Layout: three bands
 
 ### Band 1 — Fleet at a glance (summary strip)
 - Total estimated spend, with coverage caveat inline:
   "$51.88 estimated - covers 94% of activity"
 - Money on failures: total estimated_error_trace_cost_usd across the fleet —
-  the headline finding. Prominent.
+  the amount of total estimated spend attributable to traces that ended in
+  error. This is a SUBSET of total estimated spend, not a separate figure.
+  State the relationship explicitly in the UI copy (e.g. "$51.88 estimated
+  total spend, of which $12.40 was spent on failed traces"), not as two
+  unrelated numbers side by side. Prominent.
 - Typical (median) value for each metric shown in the table below, so the
   comparisons in the table are verifiable at a glance:
   typical cost, typical tokens, typical error rate, typical coverage.
@@ -100,6 +122,23 @@ so the dashboard cannot show them without a new surface. Options:
 - (MVP fallback) If that endpoint is not built in time, ship Bands 1-2 and the
   NOT-COSTED part of Band 3, and mark DARK ACTIVITY as pending the endpoint.
 Decide in the plan. Do NOT fabricate the dark-activity data client-side.
+
+## Interpreting this dashboard
+
+For the repo README and any integrator-facing docs — mirror this section into
+the repo README so evaluators see it before adoption, not just end users of the
+dashboard.
+
+"'Typical' values are computed as the median across identifiable agents in the
+current window. This is meaningful once a reasonable number of agents are
+reporting — with very small fleets (fewer than MIN_FLEET_SIZE_FOR_TYPICAL,
+default 10), the median can equal one agent's own value and comparisons will be
+less informative. The dashboard displays a note in this case; it does not block
+or alter the calculation.
+
+This tool presents fleet-relative comparisons only — it does not apply
+thresholds, verdicts, or diagnoses. All findings require a human with business
+context to interpret before acting on them."
 
 ## Honesty footer
 Quiet, always present: "Estimates - list pricing - priced as of <date>". Surface
