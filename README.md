@@ -25,6 +25,12 @@ This repository is therefore narrow on purpose. It holds:
 - The live economics surface renders only data the collector and economics layer can truthfully produce — no seeded values presented as real, no cross-tenant comparison. All analysis is intra-tenant.
 - Claims discipline: do not state or imply capabilities that are not live. Honest framing over impressive framing.
 
+## Interpreting this dashboard
+
+'Typical' values are computed as the median across identifiable agents in the current window. This is meaningful once a reasonable number of agents are reporting — with very small fleets (fewer than 10 agents by default), the median can equal one agent's own value and comparisons will be less informative. The dashboard displays a note in this case; it does not block or alter the calculation.
+
+This tool presents fleet-relative comparisons only — it does not apply thresholds, verdicts, or diagnoses. All findings require a human with business context to interpret before acting on them.
+
 ## License
 
 AGPL-3.0. Copyright Range Point AI, 2026. See [LICENSE](LICENSE).
