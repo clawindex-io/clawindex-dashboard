@@ -207,8 +207,6 @@ h1 {
 }
 
 footer#footer {
-  font-size: 11px;
-  color: var(--muted);
   padding-top: 16px;
   border-top: 1px solid var(--rule);
   margin-top: 40px;

@@ -18,7 +18,13 @@ export async function fetchFleetData() {
     }));
 
   const typicalCost      = median(costedAgents.map(a => Number(a.estimated_cost_usd)));
-  const typicalTokens    = median(agents.map(a => (a.total_input_tokens || 0) + (a.total_output_tokens || 0)));
+  // Exclude agents with conformance_ratio === 0 from the token median: those agents have no token
+  // instrumentation, so their stored 0 means "no data" rather than "zero consumption".
+  const typicalTokens    = median(
+    agents
+      .filter(a => a.conformance_ratio !== 0)
+      .map(a => (a.total_input_tokens || 0) + (a.total_output_tokens || 0))
+  );
   const typicalErrorRate = median(agents.map(a => a.error_rate));
   const typicalCoverage  = median(agents.map(a => a.cost_coverage));
 
@@ -49,7 +55,11 @@ export async function fetchFleetData() {
 
   const enrichedNull = nullCostAgents
     .map(a => {
-      const totalTokens = (a.total_input_tokens || 0) + (a.total_output_tokens || 0);
+      // conformance_ratio === 0 means no token instrumentation at all; stored 0 is "no data",
+      // not zero consumption. Treat as null so the tokens cell renders "—" rather than "0".
+      const totalTokens = a.conformance_ratio === 0
+        ? null
+        : (a.total_input_tokens || 0) + (a.total_output_tokens || 0);
       return {
         ...a,
         totalTokens,
@@ -101,7 +111,7 @@ function compareCost(value, typical) {
 }
 
 function compareRatio(value, typical) {
-  if (typical == null || typical === 0) return '';
+  if (value == null || typical == null || typical === 0) return '';
   const ratio = value / typical;
   if (Math.abs(ratio - 1) < 0.1) return 'typical';
   return `${fmtRatio(ratio)}x typical`;
