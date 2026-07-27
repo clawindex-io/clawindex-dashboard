@@ -32,11 +32,11 @@ function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThresho
   if (agentCount === 0) {
     const fullyEmpty = unattributed?.count === 0;
     const msg = fullyEmpty
-      ? ‘No telemetry of any kind — identified or unattributed — was detected in this window. ‘ +
-        ‘This may indicate no telemetry is reaching the collector. Check that your agents are ‘ +
-        ‘running and telemetry is correctly configured before sharing this dashboard.’
-      : ‘No identifiable agent activity in this window.’;
-    el(‘fleet-content’).innerHTML = `<div class="honesty-text">${msg}</div>`;
+      ? 'No telemetry of any kind — identified or unattributed — was detected in this window. ' +
+        'This may indicate no telemetry is reaching the collector. Check that your agents are ' +
+        'running and telemetry is correctly configured before sharing this dashboard.'
+      : 'No identifiable agent activity in this window.';
+    el('fleet-content').innerHTML = `<div class="honesty-text">${msg}</div>`;
     return;
   }
 
@@ -60,7 +60,7 @@ function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThresho
     parts.push(
       `<div class="small-fleet-note honesty-text">` +
       `Fleet has fewer than ${smallFleetThreshold} identifiable agents — ` +
-      `’typical’ values below may closely track one or two agents ` +
+      `'typical' values below may closely track one or two agents ` +
       `rather than reflecting a broader baseline.` +
       `</div>`
     );
@@ -69,14 +69,14 @@ function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThresho
   parts.push(
     `<div class="typicals-strip">` +
     `<span class="typicals-label">typical</span>` +
-    `<span class="typical-item">cost&nbsp;<span class="num">${typicals.cost != null ? fmtCost(typicals.cost) : ‘—‘}</span></span>` +
-    `<span class="typical-item">tokens&nbsp;<span class="num">${typicals.tokens != null ? fmtTokens(typicals.tokens) : ‘—‘}</span></span>` +
-    `<span class="typical-item">error rate&nbsp;<span class="num">${typicals.errorRate != null ? fmtPct(typicals.errorRate) : ‘—‘}</span></span>` +
-    `<span class="typical-item">coverage&nbsp;<span class="num">${typicals.coverage != null ? fmtPct(typicals.coverage) : ‘—‘}</span></span>` +
+    `<span class="typical-item">cost&nbsp;<span class="num">${typicals.cost != null ? fmtCost(typicals.cost) : '—'}</span></span>` +
+    `<span class="typical-item">tokens&nbsp;<span class="num">${typicals.tokens != null ? fmtTokens(typicals.tokens) : '—'}</span></span>` +
+    `<span class="typical-item">error rate&nbsp;<span class="num">${typicals.errorRate != null ? fmtPct(typicals.errorRate) : '—'}</span></span>` +
+    `<span class="typical-item">coverage&nbsp;<span class="num">${typicals.coverage != null ? fmtPct(typicals.coverage) : '—'}</span></span>` +
     `</div>`
   );
 
-  el(‘fleet-content’).innerHTML = parts.join(‘\n’);
+  el('fleet-content').innerHTML = parts.join('\n');
 }
 
 function renderBand2({ agents }) {
