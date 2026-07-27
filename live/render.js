@@ -71,7 +71,6 @@ function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThresho
     `<span class="typicals-label">typical</span>` +
     `<span class="typical-item">cost&nbsp;<span class="num">${typicals.cost != null ? fmtCost(typicals.cost) : '—'}</span></span>` +
     `<span class="typical-item">tokens&nbsp;<span class="num">${typicals.tokens != null ? fmtTokens(typicals.tokens) : '—'}</span></span>` +
-    `<span class="typical-item">error rate&nbsp;<span class="num">${typicals.errorRate != null ? fmtPct(typicals.errorRate) : '—'}</span></span>` +
     `<span class="typical-item">coverage&nbsp;<span class="num">${typicals.coverage != null ? fmtPct(typicals.coverage) : '—'}</span></span>` +
     `</div>`
   );
