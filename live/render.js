@@ -18,7 +18,7 @@ async function main() {
   status.textContent = '';
 
   if (!data) {
-    el('fleet-content').textContent = 'No agent data in the current window.';
+    el('fleet-content').textContent = 'Could not parse collector response.';
     return;
   }
 
@@ -28,7 +28,18 @@ async function main() {
   renderFooter(data);
 }
 
-function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThreshold }) {
+function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThreshold, agentCount, unattributed }) {
+  if (agentCount === 0) {
+    const fullyEmpty = unattributed?.count === 0;
+    const msg = fullyEmpty
+      ? ‘No telemetry of any kind — identified or unattributed — was detected in this window. ‘ +
+        ‘This may indicate no telemetry is reaching the collector. Check that your agents are ‘ +
+        ‘running and telemetry is correctly configured before sharing this dashboard.’
+      : ‘No identifiable agent activity in this window.’;
+    el(‘fleet-content’).innerHTML = `<div class="honesty-text">${msg}</div>`;
+    return;
+  }
+
   const parts = [];
 
   parts.push(
@@ -49,7 +60,7 @@ function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThresho
     parts.push(
       `<div class="small-fleet-note honesty-text">` +
       `Fleet has fewer than ${smallFleetThreshold} identifiable agents — ` +
-      `‘typical’ values below may closely track one or two agents ` +
+      `’typical’ values below may closely track one or two agents ` +
       `rather than reflecting a broader baseline.` +
       `</div>`
     );
@@ -58,17 +69,22 @@ function renderBand1({ totals, typicals, showSmallFleetBanner, smallFleetThresho
   parts.push(
     `<div class="typicals-strip">` +
     `<span class="typicals-label">typical</span>` +
-    `<span class="typical-item">cost&nbsp;<span class="num">${typicals.cost != null ? fmtCost(typicals.cost) : '—'}</span></span>` +
-    `<span class="typical-item">tokens&nbsp;<span class="num">${typicals.tokens != null ? fmtTokens(typicals.tokens) : '—'}</span></span>` +
-    `<span class="typical-item">error rate&nbsp;<span class="num">${typicals.errorRate != null ? fmtPct(typicals.errorRate) : '—'}</span></span>` +
-    `<span class="typical-item">coverage&nbsp;<span class="num">${typicals.coverage != null ? fmtPct(typicals.coverage) : '—'}</span></span>` +
+    `<span class="typical-item">cost&nbsp;<span class="num">${typicals.cost != null ? fmtCost(typicals.cost) : ‘—‘}</span></span>` +
+    `<span class="typical-item">tokens&nbsp;<span class="num">${typicals.tokens != null ? fmtTokens(typicals.tokens) : ‘—‘}</span></span>` +
+    `<span class="typical-item">error rate&nbsp;<span class="num">${typicals.errorRate != null ? fmtPct(typicals.errorRate) : ‘—‘}</span></span>` +
+    `<span class="typical-item">coverage&nbsp;<span class="num">${typicals.coverage != null ? fmtPct(typicals.coverage) : ‘—‘}</span></span>` +
     `</div>`
   );
 
-  el('fleet-content').innerHTML = parts.join('\n');
+  el(‘fleet-content’).innerHTML = parts.join(‘\n’);
 }
 
 function renderBand2({ agents }) {
+  if (agents.length === 0) {
+    el('agents-content').innerHTML = `<div class="honesty-text">No identifiable agents in this window.</div>`;
+    return;
+  }
+
   const rows = agents.map(a => {
     const bar = a.costRatio != null
       ? `<div class="cost-bar" style="--cost-ratio:${a.costRatio.toFixed(4)}"></div>`
@@ -100,7 +116,7 @@ function renderBand2({ agents }) {
     `</table>`;
 }
 
-function renderBand3({ nullCostAgents }) {
+function renderBand3({ nullCostAgents, unattributed, agentCount }) {
   const parts = [];
 
   if (nullCostAgents.length > 0) {
@@ -124,13 +140,48 @@ function renderBand3({ nullCostAgents }) {
     );
   }
 
-  parts.push(
-    `<div class="gap-block">` +
-    `<div class="gap-block-label">Unattributed telemetry</div>` +
-    `<div class="honesty-text">Pending collector endpoint. Spans emitted without a valid ` +
-    `<span class="num">clawindex.agent.id</span> cannot be surfaced here until the read API exposes them.</div>` +
-    `</div>`
-  );
+  // Case A: old collector — unattributed field absent entirely
+  if (unattributed === undefined) {
+    parts.push(
+      `<div class="gap-block">` +
+      `<div class="gap-block-label">Unattributed telemetry — unknown source</div>` +
+      `<div class="honesty-text">This dashboard expected the collector to report unattributed ` +
+      `telemetry but did not receive that data. This likely means your collector needs to be ` +
+      `updated to a version that supports this field. Share this message — and your collector ` +
+      `version number, if known — with your SRE or app team.</div>` +
+      `</div>`
+    );
+  } else if (unattributed.count > 0) {
+    // Case B: dark activity detected
+    const serviceList = unattributed.service_names.map(s => `<li class="num">${esc(s)}</li>`).join('');
+    const modelList   = unattributed.models.map(m => `<li class="num">${esc(m)}</li>`).join('');
+    const timeRange   = unattributed.earliest_seen && unattributed.latest_seen
+      ? `${new Date(unattributed.earliest_seen).toLocaleString()} – ${new Date(unattributed.latest_seen).toLocaleString()}`
+      : '—';
+    parts.push(
+      `<div class="gap-block">` +
+      `<div class="gap-block-label">Unattributed telemetry — unknown source</div>` +
+      `<div class="honesty-text">` +
+      `<span class="num">${unattributed.count}</span> span${unattributed.count !== 1 ? 's' : ''} not attributable to any registered agent` +
+      `</div>` +
+      (unattributed.service_names.length > 0
+        ? `<div class="gap-group"><div class="gap-reason">Services</div><ul class="gap-ids">${serviceList}</ul></div>`
+        : '') +
+      (unattributed.models.length > 0
+        ? `<div class="gap-group"><div class="gap-reason">Models</div><ul class="gap-ids">${modelList}</ul></div>`
+        : '') +
+      `<div class="honesty-text muted">Window: ${esc(timeRange)}</div>` +
+      `</div>`
+    );
+  } else {
+    // Case C and D: zero unattributed (with or without named agents — check-your-setup framing lives in Band 1)
+    parts.push(
+      `<div class="gap-block">` +
+      `<div class="gap-block-label">Unattributed telemetry — unknown source</div>` +
+      `<div class="honesty-text">No unattributed activity detected in this window.</div>` +
+      `</div>`
+    );
+  }
 
   el('gaps-content').innerHTML = parts.join('\n');
 }

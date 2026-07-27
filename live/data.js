@@ -3,9 +3,9 @@ import { COLLECTOR_BASE_URL, MIN_FLEET_SIZE_FOR_TYPICAL } from './config.js';
 export async function fetchFleetData() {
   const res = await fetch(`${COLLECTOR_BASE_URL}/v1/agents`);
   if (!res.ok) throw new Error(`/v1/agents returned ${res.status}`);
-  const agents = await res.json();
+  const { agents, unattributed } = await res.json();
 
-  if (!Array.isArray(agents) || agents.length === 0) return null;
+  if (!Array.isArray(agents)) return null;
 
   const costedAgents  = agents.filter(a => a.estimated_cost_usd != null);
   const nullCostAgents = agents
@@ -84,6 +84,7 @@ export async function fetchFleetData() {
     smallFleetThreshold: MIN_FLEET_SIZE_FOR_TYPICAL,
     pricedAsOf,
     pricingStale,
+    unattributed,
   };
 }
 
