@@ -47,7 +47,9 @@ export async function fetchFleetData() {
         totalTokens,
         costComparison:      compareCost(cost, typicalCost),
         tokenComparison:     compareRatio(totalTokens, typicalTokens),
-        errorRateComparison: compareRatio(a.error_rate, typicalErrorRate),
+        errorRateComparison: typicalErrorRate === 0 && a.error_rate > 0
+          ? 'vs 0% typical'
+          : compareRatio(a.error_rate, typicalErrorRate),
         costRatio:           maxCost > 0 ? cost / maxCost : 0,
       };
     })
@@ -64,7 +66,9 @@ export async function fetchFleetData() {
         ...a,
         totalTokens,
         tokenComparison:     compareRatio(totalTokens, typicalTokens),
-        errorRateComparison: compareRatio(a.error_rate, typicalErrorRate),
+        errorRateComparison: typicalErrorRate === 0 && a.error_rate > 0
+          ? 'vs 0% typical'
+          : compareRatio(a.error_rate, typicalErrorRate),
         costRatio:           null,
       };
     })
