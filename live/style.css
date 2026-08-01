@@ -52,6 +52,14 @@ h1 {
 #status { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
 .error-state { color: #7a2e1e; }
 
+/* ── Demo banner ──────────────────────────────────────────── */
+
+.demo-banner {
+  padding: 10px 0 20px;
+  border-bottom: 1px solid var(--rule);
+  margin-bottom: 24px;
+}
+
 /* ── Bands ────────────────────────────────────────────────── */
 
 .band { margin-bottom: 48px; }
