@@ -1,8 +1,9 @@
-import { COLLECTOR_BASE_URL, MIN_FLEET_SIZE_FOR_TYPICAL } from './config.js';
+import { COLLECTOR_BASE_URL, MIN_FLEET_SIZE_FOR_TYPICAL, DEMO_MODE } from './config.js';
 
 export async function fetchFleetData() {
-  const res = await fetch(`${COLLECTOR_BASE_URL}/v1/agents`);
-  if (!res.ok) throw new Error(`/v1/agents returned ${res.status}`);
+  const url = DEMO_MODE ? './demo-data.json' : `${COLLECTOR_BASE_URL}/v1/agents`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${DEMO_MODE ? 'demo-data.json' : '/v1/agents'} returned ${res.status}`);
   const { agents, unattributed } = await res.json();
 
   if (!Array.isArray(agents)) return null;
